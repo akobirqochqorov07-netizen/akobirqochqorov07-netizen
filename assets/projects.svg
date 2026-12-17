@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="236" viewBox="0 0 860 236" fill="none">
+  <style>
+    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1; }
+    .sub { fill: #0a0e14; stroke: #21262d; stroke-width: 1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .prompt { font-size: 13px; font-weight: 600; fill: #e6edf3; }
+    .accent { fill: #39d353; }
+    .muted { fill: #8b949e; }
+    .repo-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 700; fill: #58a6ff; }
+    .repo-desc { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #8b949e; }
+    .repo-lang { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #c9d1d9; }
+    .star { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #e3b341; }
+    .card { opacity: 0; animation: cardIn 0.4s ease forwards; }
+    .cursor { animation: blink 1.1s step-end infinite; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="859" height="235" rx="12" class="bg"/>
+  <circle cx="22" cy="22" r="5" fill="#ff5f56"/>
+  <circle cx="38" cy="22" r="5" fill="#ffbd2e"/>
+  <circle cx="54" cy="22" r="5" fill="#27c93f"/>
+  <text x="430" y="26" text-anchor="middle" class="mono prompt">
+    <tspan class="accent">akobirqochqorov07@github</tspan>
+    <tspan class="muted"> ~ $ </tspan>
+    <tspan>ls -la ~/projects</tspan>
+    <tspan class="accent cursor">_</tspan>
+  </text>
+
+  <g class="card" style="animation-delay:0.0s"><rect x="18" y="52" width="266" height="72" rx="8" class="sub"/><text x="32" y="76" class="repo-name">ARLO-Ai</text><text x="270" y="76" text-anchor="end" class="star">★ 0</text><text x="32" y="95" class="repo-desc">AI &amp; robotics-integrated Next.js app</text><circle cx="36" cy="110" r="4" fill="#3178c6"/><text x="46" y="114" class="repo-lang">TypeScript</text></g><g class="card" style="animation-delay:0.1s"><rect x="296" y="52" width="266" height="72" rx="8" class="sub"/><text x="310" y="76" class="repo-name">SkillSwap2</text><text x="548" y="76" text-anchor="end" class="star">★ 0</text><text x="310" y="95" class="repo-desc">Peer-to-peer skill exchange platform</text><circle cx="314" cy="110" r="4" fill="#3178c6"/><text x="324" y="114" class="repo-lang">TypeScript</text></g><g class="card" style="animation-delay:0.2s"><rect x="574" y="52" width="266" height="72" rx="8" class="sub"/><text x="588" y="76" class="repo-name">tozago</text><text x="826" y="76" text-anchor="end" class="star">★ 0</text><text x="588" y="95" class="repo-desc">Modern web application</text><circle cx="592" cy="110" r="4" fill="#3178c6"/><text x="602" y="114" class="repo-lang">TypeScript</text></g><g class="card" style="animation-delay:0.3s"><rect x="18" y="136" width="266" height="72" rx="8" class="sub"/><text x="32" y="160" class="repo-name">Bahola</text><text x="270" y="160" text-anchor="end" class="star">★ 0</text><text x="32" y="179" class="repo-desc">Rating &amp; review platform</text><circle cx="36" cy="194" r="4" fill="#3178c6"/><text x="46" y="198" class="repo-lang">TypeScript</text></g><g class="card" style="animation-delay:0.4s"><rect x="296" y="136" width="266" height="72" rx="8" class="sub"/><text x="310" y="160" class="repo-name">GreenByte</text><text x="548" y="160" text-anchor="end" class="star">★ 0</text><text x="310" y="179" class="repo-desc">Eco-focused web solution</text><circle cx="314" cy="194" r="4" fill="#3178c6"/><text x="324" y="198" class="repo-lang">TypeScript</text></g><g class="card" style="animation-delay:0.5s"><rect x="574" y="136" width="266" height="72" rx="8" class="sub"/><text x="588" y="160" class="repo-name">Portfolio</text><text x="826" y="160" text-anchor="end" class="star">★ 0</text><text x="588" y="179" class="repo-desc">Personal developer portfolio</text><circle cx="592" cy="194" r="4" fill="#563d7c"/><text x="602" y="198" class="repo-lang">CSS</text></g>
+</svg>

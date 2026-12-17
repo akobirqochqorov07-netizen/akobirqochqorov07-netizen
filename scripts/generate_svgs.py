@@ -5,16 +5,17 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import json
 import os
 import re
 import urllib.request
 from pathlib import Path
 
 USERNAME = os.environ.get("GITHUB_USERNAME", "akobirqochqorov07-netizen")
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT_DIR / "assets"
 
-# GitHub dark-mode contribution palette
 LEVEL_COLORS = {
     0: "#161b22",
     1: "#0e4429",
@@ -23,27 +24,110 @@ LEVEL_COLORS = {
     4: "#39d353",
 }
 
+LEVEL_MAP = {
+    "NONE": 0,
+    "FIRST_QUARTILE": 1,
+    "SECOND_QUARTILE": 2,
+    "THIRD_QUARTILE": 3,
+    "FOURTH_QUARTILE": 4,
+}
+
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+DEFAULT_REPOS = [
+    {"name": "ARLO-Ai", "lang": "TypeScript", "stars": 0, "desc": "AI & robotics-integrated Next.js app"},
+    {"name": "SkillSwap2", "lang": "TypeScript", "stars": 0, "desc": "Peer-to-peer skill exchange platform"},
+    {"name": "tozago", "lang": "TypeScript", "stars": 0, "desc": "Modern web application"},
+    {"name": "Bahola", "lang": "TypeScript", "stars": 0, "desc": "Rating & review platform"},
+    {"name": "GreenByte", "lang": "TypeScript", "stars": 0, "desc": "Eco-focused web solution"},
+    {"name": "Portfolio", "lang": "CSS", "stars": 0, "desc": "Personal developer portfolio"},
+]
+
+
+def fetch_graphql_data(username: str, token: str) -> tuple[list[tuple[dt.date, int, int]], list[dict]]:
+    """Fetch exact contribution calendar and top repositories via GitHub GraphQL API."""
+    query = """
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+        repositories(first: 6, ownerAffiliations: OWNER, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
+          nodes {
+            name
+            description
+            stargazerCount
+            primaryLanguage {
+              name
+            }
+          }
+        }
+      }
+    }
+    """
+    payload = json.dumps({"query": query, "variables": {"login": username}}).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.github.com/graphql",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "GitHubProfileSVG/2.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    user = data["data"]["user"]
+    days: list[tuple[dt.date, int, int]] = []
+    for week in user["contributionsCollection"]["contributionCalendar"]["weeks"]:
+        for day in week["contributionDays"]:
+            d = dt.date.fromisoformat(day["date"])
+            c = int(day["contributionCount"])
+            lvl = LEVEL_MAP.get(day["contributionLevel"], 0)
+            days.append((d, c, lvl))
+    days.sort(key=lambda x: x[0])
+
+    repos: list[dict] = []
+    for node in user["repositories"]["nodes"]:
+        if node["name"].lower() == username.lower():
+            continue
+        repos.append(
+            {
+                "name": node["name"],
+                "lang": (node.get("primaryLanguage") or {}).get("name") or "Code",
+                "stars": int(node.get("stargazerCount") or 0),
+                "desc": (node.get("description") or "TypeScript / Next.js project")[:42],
+            }
+        )
+    return days, repos[:6] or DEFAULT_REPOS
 
 
 def fetch_public_contributions(username: str) -> list[tuple[dt.date, int, int]]:
-    """Fetch daily contribution counts and levels from GitHub's public contributions page."""
+    """Fallback: fetch daily contribution counts from GitHub's public contributions page."""
     url = f"https://github.com/users/{username}/contributions"
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (compatible; GitHubProfileSVG/1.0)",
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
             "Accept": "text/html",
         },
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
         body = resp.read().decode("utf-8", errors="replace")
 
-    # Match <td ... data-date="YYYY-MM-DD" ... data-level="0..4" ...>
     day_pattern = re.compile(
         r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d)"[^>]*id="([^"]+)"'
     )
-    # Tooltip text maps id -> "N contributions on ..." or "No contributions on ..."
     tip_pattern = re.compile(r'for="([^"]+)"[^>]*>([^<]+)</tool-tip>')
 
     tips: dict[str, int] = {}
@@ -63,13 +147,12 @@ def fetch_public_contributions(username: str) -> list[tuple[dt.date, int, int]]:
 
 
 def fallback_contributions() -> list[tuple[dt.date, int, int]]:
-    """Deterministic fallback dataset when offline so local previews still render cleanly."""
+    """Deterministic fallback dataset when offline."""
     today = dt.date.today()
     start = today - dt.timedelta(days=364)
     days: list[tuple[dt.date, int, int]] = []
     for i in range(365):
         d = start + dt.timedelta(days=i)
-        # Subtle wave pattern
         val = (i * 7 + d.weekday() * 3) % 11
         if val < 4:
             count, level = 0, 0
@@ -93,50 +176,28 @@ def compute_stats(days: list[tuple[dt.date, int, int]]) -> dict:
     best_date, best_count, _ = max(days, key=lambda x: x[1], default=(dt.date.today(), 0, 0))
     avg_active = round(total / active_days, 1) if active_days else 0.0
 
-    # Longest streak
     longest = 0
-    longest_start = longest_end = None
     cur = 0
-    cur_start = None
-    for d, c, _ in days:
+    for _, c, _ in days:
         if c > 0:
-            if cur == 0:
-                cur_start = d
             cur += 1
             if cur >= longest:
                 longest = cur
-                longest_start = cur_start
-                longest_end = d
         else:
             cur = 0
 
-    # Current streak (walk backwards, allow today to be 0 if yesterday > 0)
     current = 0
-    curr_end = None
-    curr_start = None
     rev = list(reversed(days))
-    idx = 0
-    if rev and rev[0][1] == 0:
-        idx = 1
+    idx = 1 if (rev and rev[0][1] == 0) else 0
     while idx < len(rev) and rev[idx][1] > 0:
-        d = rev[idx][0]
-        if curr_end is None:
-            curr_end = d
-        curr_start = d
         current += 1
         idx += 1
 
-    # Last 12 months totals
     monthly: dict[tuple[int, int], int] = {}
     for d, c, _ in days:
         key = (d.year, d.month)
         monthly[key] = monthly.get(key, 0) + c
     sorted_months = sorted(monthly.items())[-12:]
-
-    def fmt_range(s: dt.date | None, e: dt.date | None) -> str:
-        if not s or not e:
-            return "No active streak"
-        return f"{MONTH_NAMES[s.month - 1]} {s.day} - {MONTH_NAMES[e.month - 1]} {e.day}"
 
     return {
         "total": total,
@@ -147,9 +208,7 @@ def compute_stats(days: list[tuple[dt.date, int, int]]) -> dict:
         "best_date": f"{MONTH_NAMES[best_date.month - 1]} {best_date.day}",
         "avg_active": avg_active,
         "current_streak": current,
-        "current_range": fmt_range(curr_start, curr_end),
         "longest_streak": longest,
-        "longest_range": fmt_range(longest_start, longest_end),
         "monthly": sorted_months,
     }
 
@@ -164,13 +223,10 @@ def render_contributions_svg(days: list[tuple[dt.date, int, int]], stats: dict) 
     origin_x = 46
     origin_y = 66
 
-    # Group into Sunday-start weeks
     first_date = days[0][0]
-    # Python weekday: Mon=0..Sun=6 -> offset from Sunday
     pad_start = (first_date.weekday() + 1) % 7
     padded: list[tuple[dt.date, int, int] | None] = [None] * pad_start + list(days)
-    weeks = [padded[i : i + 7] for i in range(0, len(padded), 7)]
-    weeks = weeks[-53:]  # Fit cleanly in 53 columns
+    weeks = [padded[i : i + 7] for i in range(0, len(padded), 7)][-53:]
 
     month_labels: list[str] = []
     last_month = None
@@ -197,14 +253,9 @@ def render_contributions_svg(days: list[tuple[dt.date, int, int]], stats: dict) 
                 f'<title>{d.isoformat()}: {count} contributions</title></rect>'
             )
 
-    day_labels = [
-        (1, "Mon"),
-        (3, "Wed"),
-        (5, "Fri"),
-    ]
     day_labels_svg = "\n    ".join(
         f'<text x="16" y="{origin_y + r * step + 9}" class="label">{lbl}</text>'
-        for r, lbl in day_labels
+        for r, lbl in [(1, "Mon"), (3, "Wed"), (5, "Fri")]
     )
 
     total_fmt = f"{stats['total']:,}"
@@ -241,8 +292,6 @@ def render_contributions_svg(days: list[tuple[dt.date, int, int]], stats: dict) 
   </style>
 
   <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" class="bg"/>
-
-  <!-- Terminal Header -->
   <circle cx="22" cy="22" r="5" fill="#ff5f56"/>
   <circle cx="38" cy="22" r="5" fill="#ffbd2e"/>
   <circle cx="54" cy="22" r="5" fill="#27c93f"/>
@@ -253,19 +302,15 @@ def render_contributions_svg(days: list[tuple[dt.date, int, int]], stats: dict) 
     <tspan class="accent cursor">_</tspan>
   </text>
 
-  <!-- Month & Day Labels -->
   {"".join(month_labels)}
   {day_labels_svg}
-
-  <!-- Heatmap Grid -->
   {"".join(cells_svg)}
 
-  <!-- Footer -->
   <text x="18" y="{height - 16}" class="footer">
     <tspan class="accent" font-weight="700">{total_fmt}</tspan>
     <tspan> contributions in the last year</tspan>
   </text>
-  <text x="{width - 18}" y="{height - 16}" text-anchor="end" class="label">Less</text>
+  <text x="{width - 118}" y="{height - 16}" text-anchor="end" class="label">Less</text>
   <rect x="{width - 110}" y="{height - 25}" width="9" height="9" rx="2" fill="#161b22"/>
   <rect x="{width - 98}" y="{height - 25}" width="9" height="9" rx="2" fill="#0e4429"/>
   <rect x="{width - 86}" y="{height - 25}" width="9" height="9" rx="2" fill="#006d32"/>
@@ -302,7 +347,6 @@ def render_whoami_svg(stats: dict) -> str:
     right_w = 425
     prompt_user = f"{USERNAME.split('-')[0]}@github"
 
-    # Left terminal ASCII lines with staggered typing fade-in
     ascii_svg: list[str] = []
     for idx, line in enumerate(ASCII_LINES):
         y = 104 + idx * 17
@@ -313,7 +357,6 @@ def render_whoami_svg(stats: dict) -> str:
             f'style="animation-delay:{delay}s" xml:space="preserve">{line}</text>'
         )
 
-    # Monthly bar chart (right terminal bottom)
     monthly = stats["monthly"]
     max_m = max((c for _, c in monthly), default=1) or 1
     chart_x = right_x + 22
@@ -377,7 +420,6 @@ def render_whoami_svg(stats: dict) -> str:
     }}
   </style>
 
-  <!-- Outer Header -->
   <text x="{width // 2}" y="22" text-anchor="middle" class="mono prompt">
     <tspan class="accent">{html.escape(prompt_user)}</tspan>
     <tspan class="muted"> ~ $ </tspan>
@@ -385,21 +427,17 @@ def render_whoami_svg(stats: dict) -> str:
     <tspan class="accent cursor">_</tspan>
   </text>
 
-  <!-- Left Terminal Window -->
   <rect x="0.5" y="38.5" width="{left_w}" height="{height - 39}" rx="12" class="bg"/>
   <circle cx="22" cy="58" r="5" fill="#ff5f56"/>
   <circle cx="38" cy="58" r="5" fill="#ffbd2e"/>
   <circle cx="54" cy="58" r="5" fill="#27c93f"/>
   <text x="{left_w // 2}" y="62" text-anchor="middle" class="mono title">akobir ~ ascii</text>
   <line x1="1" y1="76" x2="{left_w}" y2="76" stroke="#21262d"/>
-
   {"".join(ascii_svg)}
-
   <text x="20" y="{height - 16}" class="s">
     <tspan class="accent">&gt;</tspan> building fast web &amp; AI products
   </text>
 
-  <!-- Right Terminal Window -->
   <rect x="{right_x}.5" y="38.5" width="{right_w - 1}" height="{height - 39}" rx="12" class="bg"/>
   <circle cx="{right_x + 22}" cy="58" r="5" fill="#ff5f56"/>
   <circle cx="{right_x + 38}" cy="58" r="5" fill="#ffbd2e"/>
@@ -407,7 +445,6 @@ def render_whoami_svg(stats: dict) -> str:
   <text x="{right_x + right_w // 2}" y="62" text-anchor="middle" class="mono title">akobir ~ stats</text>
   <line x1="{right_x + 1}" y1="76" x2="{width - 1}" y2="76" stroke="#21262d"/>
 
-  <!-- 2x3 Stats Grid -->
   <rect x="{right_x + 14}" y="88" width="192" height="48" rx="8" class="sub"/>
   <text x="{right_x + 24}" y="104" class="k"><tspan class="accent">$</tspan> current streak</text>
   <text x="{right_x + 24}" y="126" class="v v-green">{stats['current_streak']} <tspan class="s">days</tspan></text>
@@ -432,23 +469,97 @@ def render_whoami_svg(stats: dict) -> str:
   <text x="{right_x + 226}" y="212" class="k"><tspan class="accent">$</tspan> avg / active day</text>
   <text x="{right_x + 226}" y="234" class="v">{stats['avg_active']}</text>
 
-  <!-- Monthly Bar Chart -->
   <text x="{right_x + 22}" y="262" class="k"><tspan class="accent">$</tspan> contributions / month</text>
   {"".join(bars_svg)}
 </svg>
 '''
 
 
-def render_links_svg() -> str:
-    """Render the bottom ./links.sh terminal card with stack and featured repos."""
+def render_projects_svg(repos: list[dict]) -> str:
+    """Render a Dark Terminal Featured Projects grid card."""
     width = 860
-    height = 138
+    height = 236
+    prompt_user = f"{USERNAME.split('-')[0]}@github"
+
+    lang_colors = {
+        "TypeScript": "#3178c6",
+        "JavaScript": "#f1e05a",
+        "CSS": "#563d7c",
+        "Python": "#3572A5",
+    }
+
+    cards_svg: list[str] = []
+    for idx, repo in enumerate(repos[:6]):
+        col = idx % 3
+        row = idx // 3
+        x = 18 + col * 278
+        y = 52 + row * 84
+        delay = round(0.1 * idx, 2)
+        lcolor = lang_colors.get(repo["lang"], "#39d353")
+        name = html.escape(repo["name"])
+        desc = html.escape(repo["desc"])
+        lang = html.escape(repo["lang"])
+        stars = repo["stars"]
+        cards_svg.append(
+            f'<g class="card" style="animation-delay:{delay}s">'
+            f'<rect x="{x}" y="{y}" width="266" height="72" rx="8" class="sub"/>'
+            f'<text x="{x + 14}" y="{y + 24}" class="repo-name">{name}</text>'
+            f'<text x="{x + 252}" y="{y + 24}" text-anchor="end" class="star">★ {stars}</text>'
+            f'<text x="{x + 14}" y="{y + 43}" class="repo-desc">{desc}</text>'
+            f'<circle cx="{x + 18}" cy="{y + 58}" r="4" fill="{lcolor}"/>'
+            f'<text x="{x + 28}" y="{y + 62}" class="repo-lang">{lang}</text>'
+            f'</g>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none">
+  <style>
+    .bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1; }}
+    .sub {{ fill: #0a0e14; stroke: #21262d; stroke-width: 1; }}
+    .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }}
+    .prompt {{ font-size: 13px; font-weight: 600; fill: #e6edf3; }}
+    .accent {{ fill: #39d353; }}
+    .muted {{ fill: #8b949e; }}
+    .repo-name {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; font-weight: 700; fill: #58a6ff; }}
+    .repo-desc {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #8b949e; }}
+    .repo-lang {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #c9d1d9; }}
+    .star {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #e3b341; }}
+    .card {{ opacity: 0; animation: cardIn 0.4s ease forwards; }}
+    .cursor {{ animation: blink 1.1s step-end infinite; }}
+    @keyframes cardIn {{
+      from {{ opacity: 0; transform: translateY(4px); }}
+      to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @keyframes blink {{
+      0%, 100% {{ opacity: 1; }}
+      50% {{ opacity: 0; }}
+    }}
+  </style>
+
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" class="bg"/>
+  <circle cx="22" cy="22" r="5" fill="#ff5f56"/>
+  <circle cx="38" cy="22" r="5" fill="#ffbd2e"/>
+  <circle cx="54" cy="22" r="5" fill="#27c93f"/>
+  <text x="{width // 2}" y="26" text-anchor="middle" class="mono prompt">
+    <tspan class="accent">{html.escape(prompt_user)}</tspan>
+    <tspan class="muted"> ~ $ </tspan>
+    <tspan>ls -la ~/projects</tspan>
+    <tspan class="accent cursor">_</tspan>
+  </text>
+
+  {"".join(cards_svg)}
+</svg>
+'''
+
+
+def render_links_svg() -> str:
+    """Render the bottom ./links.sh terminal card with stack and portfolio."""
+    width = 860
+    height = 122
     prompt_user = f"{USERNAME.split('-')[0]}@github"
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" fill="none">
   <style>
     .bg {{ fill: #0d1117; stroke: #30363d; stroke-width: 1; }}
-    .pill {{ fill: #161b22; stroke: #30363d; stroke-width: 1; }}
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }}
     .prompt {{ font-size: 13px; font-weight: 600; fill: #e6edf3; }}
     .accent {{ fill: #39d353; }}
@@ -474,17 +585,12 @@ def render_links_svg() -> str:
 
   <text x="22" y="58" class="txt">
     <tspan class="accent">stack</tspan>
-    <tspan class="muted">    → </tspan>
+    <tspan class="muted">     → </tspan>
     <tspan>Next.js · React · TypeScript · Tailwind CSS · Python</tspan>
   </text>
   <text x="22" y="82" class="txt">
-    <tspan class="accent">projects</tspan>
+    <tspan class="accent">portfolio</tspan>
     <tspan class="muted"> → </tspan>
-    <tspan>ARLO-Ai · SkillSwap2 · tozago · Bahola · GreenByte</tspan>
-  </text>
-  <text x="22" y="106" class="txt">
-    <tspan class="accent">web</tspan>
-    <tspan class="muted">      → </tspan>
     <tspan fill="#58a6ff">https://akobirqochqorov07-netizen.github.io/Portfolio</tspan>
   </text>
 </svg>
@@ -493,19 +599,33 @@ def render_links_svg() -> str:
 
 def main() -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    try:
-        days = fetch_public_contributions(USERNAME)
-        if not days:
-            days = fallback_contributions()
-    except Exception as exc:
-        print(f"Using fallback data ({exc})")
+    days: list[tuple[dt.date, int, int]] = []
+    repos: list[dict] = DEFAULT_REPOS
+
+    if GITHUB_TOKEN:
+        try:
+            days, repos = fetch_graphql_data(USERNAME, GITHUB_TOKEN)
+            print(f"Fetched live GraphQL data for {USERNAME}")
+        except Exception as exc:
+            print(f"GraphQL fetch failed ({exc}), trying public page...")
+
+    if not days:
+        try:
+            days = fetch_public_contributions(USERNAME)
+            if days:
+                print(f"Fetched public contributions for {USERNAME}")
+        except Exception as exc:
+            print(f"Public fetch failed ({exc}), using fallback data")
+
+    if not days:
         days = fallback_contributions()
 
     stats = compute_stats(days)
     (ASSETS_DIR / "contributions.svg").write_text(render_contributions_svg(days, stats), encoding="utf-8")
     (ASSETS_DIR / "whoami.svg").write_text(render_whoami_svg(stats), encoding="utf-8")
+    (ASSETS_DIR / "projects.svg").write_text(render_projects_svg(repos), encoding="utf-8")
     (ASSETS_DIR / "links.svg").write_text(render_links_svg(), encoding="utf-8")
-    print(f"Generated SVGs in {ASSETS_DIR} (total contributions: {stats['total']})")
+    print(f"Generated 4 SVGs in {ASSETS_DIR} (total contributions: {stats['total']})")
 
 
 if __name__ == "__main__":

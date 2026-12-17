@@ -23,6 +23,7 @@ jobs:
       - name: Generate animated SVGs
         env:
           GITHUB_USERNAME: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_svgs.py
 
       - name: Commit updated SVGs
