@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="350" viewBox="0 0 860 350" fill="none">
+  <style>
+    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1; }
+    .sub { fill: #0a0e14; stroke: #21262d; stroke-width: 1; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .prompt { font-size: 13px; font-weight: 600; fill: #e6edf3; }
+    .title { font-size: 11px; fill: #8b949e; }
+    .accent { fill: #39d353; }
+    .muted { fill: #8b949e; }
+    .ascii { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; opacity: 0; animation: lineIn 0.35s ease forwards; }
+    .k { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #8b949e; }
+    .v { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 20px; font-weight: 700; fill: #e6edf3; }
+    .v-green { fill: #39d353; }
+    .s { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; fill: #6e7681; }
+    .m-lbl { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; fill: #8b949e; }
+    .peak { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #e6edf3; }
+    .bar { transform: scaleY(0); animation: growUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .cursor { animation: blink 1.1s step-end infinite; }
+    @keyframes lineIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes growUp {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+
+  <!-- Outer Header -->
+  <text x="430" y="22" text-anchor="middle" class="mono prompt">
+    <tspan class="accent">akobirqochqorov07@github</tspan>
+    <tspan class="muted"> ~ $ </tspan>
+    <tspan>whoami</tspan>
+    <tspan class="accent cursor">_</tspan>
+  </text>
+
+  <!-- Left Terminal Window -->
+  <rect x="0.5" y="38.5" width="415" height="311" rx="12" class="bg"/>
+  <circle cx="22" cy="58" r="5" fill="#ff5f56"/>
+  <circle cx="38" cy="58" r="5" fill="#ffbd2e"/>
+  <circle cx="54" cy="58" r="5" fill="#27c93f"/>
+  <text x="207" y="62" text-anchor="middle" class="mono title">akobir ~ ascii</text>
+  <line x1="1" y1="76" x2="415" y2="76" stroke="#21262d"/>
+
+  <text x="24" y="104" class="ascii" fill="#39d353" style="animation-delay:0.0s" xml:space="preserve">     _    _  _____  ____ ___ ____  </text><text x="24" y="121" class="ascii" fill="#39d353" style="animation-delay:0.08s" xml:space="preserve">    / \  | |/ / _ \| __ )_ _|  _ \ </text><text x="24" y="138" class="ascii" fill="#39d353" style="animation-delay:0.16s" xml:space="preserve">   / _ \ | ' / | | |  _ \| || |_) |</text><text x="24" y="155" class="ascii" fill="#39d353" style="animation-delay:0.24s" xml:space="preserve">  / ___ \| . \ |_| | |_) | ||  _ &lt; </text><text x="24" y="172" class="ascii" fill="#39d353" style="animation-delay:0.32s" xml:space="preserve"> /_/   \_\_|\_\___/|____/___|_| \_\</text><text x="24" y="189" class="ascii" fill="#c9d1d9" style="animation-delay:0.4s" xml:space="preserve">                                   </text><text x="24" y="206" class="ascii" fill="#c9d1d9" style="animation-delay:0.48s" xml:space="preserve">  ┌─────────────────────────────┐  </text><text x="24" y="223" class="ascii" fill="#c9d1d9" style="animation-delay:0.56s" xml:space="preserve">  │  > role: Frontend Engineer  │  </text><text x="24" y="240" class="ascii" fill="#c9d1d9" style="animation-delay:0.64s" xml:space="preserve">  │  > stack: Next.js · TS      │  </text><text x="24" y="257" class="ascii" fill="#c9d1d9" style="animation-delay:0.72s" xml:space="preserve">  │  > focus: UI &amp; AI Apps      │  </text><text x="24" y="274" class="ascii" fill="#c9d1d9" style="animation-delay:0.8s" xml:space="preserve">  │  > edu: PDP University '27  │  </text><text x="24" y="291" class="ascii" fill="#c9d1d9" style="animation-delay:0.88s" xml:space="preserve">  │  > loc: Uzbekistan          │  </text><text x="24" y="308" class="ascii" fill="#c9d1d9" style="animation-delay:0.96s" xml:space="preserve">  └─────────────────────────────┘  </text>
+
+  <text x="20" y="334" class="s">
+    <tspan class="accent">&gt;</tspan> building fast web &amp; AI products
+  </text>
+
+  <!-- Right Terminal Window -->
+  <rect x="435.5" y="38.5" width="424" height="311" rx="12" class="bg"/>
+  <circle cx="457" cy="58" r="5" fill="#ff5f56"/>
+  <circle cx="473" cy="58" r="5" fill="#ffbd2e"/>
+  <circle cx="489" cy="58" r="5" fill="#27c93f"/>
+  <text x="647" y="62" text-anchor="middle" class="mono title">akobir ~ stats</text>
+  <line x1="436" y1="76" x2="859" y2="76" stroke="#21262d"/>
+
+  <!-- 2x3 Stats Grid -->
+  <rect x="449" y="88" width="192" height="48" rx="8" class="sub"/>
+  <text x="459" y="104" class="k"><tspan class="accent">$</tspan> current streak</text>
+  <text x="459" y="126" class="v v-green">3 <tspan class="s">days</tspan></text>
+
+  <rect x="651" y="88" width="192" height="48" rx="8" class="sub"/>
+  <text x="661" y="104" class="k"><tspan class="accent">$</tspan> longest streak</text>
+  <text x="661" y="126" class="v">9 <tspan class="s">days</tspan></text>
+
+  <rect x="449" y="142" width="192" height="48" rx="8" class="sub"/>
+  <text x="459" y="158" class="k"><tspan class="accent">$</tspan> contributions</text>
+  <text x="459" y="180" class="v">1,543</text>
+
+  <rect x="651" y="142" width="192" height="48" rx="8" class="sub"/>
+  <text x="661" y="158" class="k"><tspan class="accent">$</tspan> active days</text>
+  <text x="661" y="180" class="v">232 <tspan class="s">/ 365 (64%)</tspan></text>
+
+  <rect x="449" y="196" width="192" height="48" rx="8" class="sub"/>
+  <text x="459" y="212" class="k"><tspan class="accent">$</tspan> best day</text>
+  <text x="459" y="234" class="v">14 <tspan class="s">(Dec 21)</tspan></text>
+
+  <rect x="651" y="196" width="192" height="48" rx="8" class="sub"/>
+  <text x="661" y="212" class="k"><tspan class="accent">$</tspan> avg / active day</text>
+  <text x="661" y="234" class="v">6.7</text>
+
+  <!-- Monthly Bar Chart -->
+  <text x="457" y="262" class="k"><tspan class="accent">$</tspan> contributions / month</text>
+  <rect x="457" y="256" width="20" height="56" rx="3" fill="#26a641" class="bar" style="animation-delay:0.3s; transform-origin:457px 312px"><title>Jan: 142 contributions</title></rect><text x="467" y="325" text-anchor="middle" class="m-lbl">J</text><rect x="487" y="268" width="20" height="44" rx="3" fill="#26a641" class="bar" style="animation-delay:0.35s; transform-origin:487px 312px"><title>Feb: 112 contributions</title></rect><text x="497" y="325" text-anchor="middle" class="m-lbl">F</text><rect x="517" y="264" width="20" height="48" rx="3" fill="#26a641" class="bar" style="animation-delay:0.4s; transform-origin:517px 312px"><title>Mar: 123 contributions</title></rect><text x="527" y="325" text-anchor="middle" class="m-lbl">M</text><rect x="547" y="261" width="20" height="51" rx="3" fill="#26a641" class="bar" style="animation-delay:0.45s; transform-origin:547px 312px"><title>Apr: 129 contributions</title></rect><text x="557" y="325" text-anchor="middle" class="m-lbl">A</text><rect x="577" y="259" width="20" height="53" rx="3" fill="#26a641" class="bar" style="animation-delay:0.5s; transform-origin:577px 312px"><title>May: 136 contributions</title></rect><text x="587" y="325" text-anchor="middle" class="m-lbl">M</text><rect x="607" y="268" width="20" height="44" rx="3" fill="#26a641" class="bar" style="animation-delay:0.55s; transform-origin:607px 312px"><title>Jun: 112 contributions</title></rect><text x="617" y="325" text-anchor="middle" class="m-lbl">J</text><rect x="637" y="258" width="20" height="54" rx="3" fill="#26a641" class="bar" style="animation-delay:0.6s; transform-origin:637px 312px"><title>Jul: 139 contributions</title></rect><text x="647" y="325" text-anchor="middle" class="m-lbl">J</text><rect x="667" y="262" width="20" height="50" rx="3" fill="#26a641" class="bar" style="animation-delay:0.65s; transform-origin:667px 312px"><title>Aug: 128 contributions</title></rect><text x="677" y="325" text-anchor="middle" class="m-lbl">A</text><rect x="697" y="265" width="20" height="47" rx="3" fill="#26a641" class="bar" style="animation-delay:0.7s; transform-origin:697px 312px"><title>Sep: 120 contributions</title></rect><text x="707" y="325" text-anchor="middle" class="m-lbl">S</text><rect x="727" y="256" width="20" height="56" rx="3" fill="#39d353" class="bar" style="animation-delay:0.75s; transform-origin:727px 312px"><title>Oct: 143 contributions</title></rect><text x="737" y="251" text-anchor="middle" class="peak">143</text><text x="737" y="325" text-anchor="middle" class="m-lbl">O</text><rect x="757" y="267" width="20" height="45" rx="3" fill="#26a641" class="bar" style="animation-delay:0.8s; transform-origin:757px 312px"><title>Nov: 114 contributions</title></rect><text x="767" y="325" text-anchor="middle" class="m-lbl">N</text><rect x="787" y="279" width="20" height="33" rx="3" fill="#26a641" class="bar" style="animation-delay:0.85s; transform-origin:787px 312px"><title>Dec: 83 contributions</title></rect><text x="797" y="325" text-anchor="middle" class="m-lbl">D</text>
+</svg>
