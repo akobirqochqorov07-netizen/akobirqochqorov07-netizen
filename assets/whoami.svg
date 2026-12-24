@@ -69,7 +69,7 @@
 
   <rect x="651" y="142" width="192" height="48" rx="8" class="sub"/>
   <text x="661" y="158" class="k"><tspan class="accent">$</tspan> active days</text>
-  <text x="661" y="180" class="v">55 <tspan class="s">/ 368 (15%)</tspan></text>
+  <text x="661" y="180" class="v">55 <tspan class="s">/ 369 (15%)</tspan></text>
 
   <rect x="449" y="196" width="192" height="48" rx="8" class="sub"/>
   <text x="459" y="212" class="k"><tspan class="accent">$</tspan> best day</text>
